@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fa">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width
+    ,initial-scale=1"
+    />
+    <title>codokeif</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #0d1117;
+        overflow: hidden;
+        font-family: "Segoe UI", sans-serif;
+      }
+      canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+      }
+      .title {
+        z-index: 1;
+        font-size: clamp(36px, 8vw, 96px);
+        font-weight: 800;
+        color: #4fc3ff;
+        text-shadow: 0 0 20px rgba(79, 195, 255, 0.7);
+        animation: fadeZoom 3s ease-in-out infinite alternate;
+      }
+      @keyframes fadeZoom {
+        0% {
+          opacity: 0.7;
+          transform: scale(0.95);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1.05);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="rain"></canvas>
+    <div class="title">codokeif</div>
+    <script>
+      const cvs = document.getElementById("rain");
+      const ctx = cvs.getContext("2d");
+      let w, h;
+      function resize() {
+        w = window.innerWidth;
+        h = window.innerHeight;
+        cvs.width = w;
+        cvs.height = h;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      class Drop {
+        constructor() {
+          this.reset();
+        }
+        reset() {
+          this.x = Math.random() * w;
+          this.y = Math.random() * -h;
+          this.len = 10 + Math.random() * 20;
+          this.speed = 4 + Math.random() * 5;
+        }
+        update() {
+          this.y += this.speed;
+          if (this.y > h) this.reset();
+        }
+        draw() {
+          ctx.beginPath();
+          ctx.strokeStyle = "rgba(79,195,255,0.8)";
+          ctx.lineWidth = 1.2;
+          ctx.moveTo(this.x, this.y);
+          ctx.lineTo(this.x, this.y + this.len);
+          ctx.stroke();
+        }
+      }
+
+      const drops = [];
+      for (let i = 0; i < 250; i++) drops.push(new Drop());
+
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (let d of drops) {
+          d.update();
+          d.draw();
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    </script>
+  </body>
+</html>
